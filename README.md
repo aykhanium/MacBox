@@ -34,9 +34,8 @@ This checks local source and runtime files; it does not test gameplay.
 
 - An Apple Silicon Mac with Rosetta 2.
 - Python 3.9 or later, Git, Rust/rustup and Apple's command-line tools.
-- A prepared CrossOver Wine 26.3 build with the required patches and D3DMetal
-  4.0 beta 3, obtained under their applicable terms.
-- LLVM-MinGW 20261117 and DXC, supplied locally during setup.
+- For a runtime built from source, Homebrew's LLVM, LLD, MinGW-w64, Bison,
+  Flex and pkgconf, plus Apple's Game Porting Toolkit 4.0 beta 3 disk image.
 - Your own game files, outside this repository.
 
 The engine uses Windows x86-64 code under Wine and Rosetta, with graphics translated
@@ -47,19 +46,26 @@ for the actual results.
 
 ## Set up
 
-Clone MacBox, install Rust **1.98.1** and its Windows target, then supply the prepared
-dependency directories and your game folder. Setup does not install Rust or its
-target automatically.
+Clone MacBox and install the build tools. Download Apple's **Game Porting Toolkit
+4.0 beta 3** from [Apple Developer Downloads](https://developer.apple.com/download/all/?q=game%20porting%20toolkit).
+Provide the disk image and the folder containing your game executable.
+
+**Fresh installs are currently blocked at the engine fetch.** GitHub disabled
+the pinned Halfwave repository on December 1, 2026. MacBox can still verify and
+use an existing local checkout. [GitHub takedown notice](https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-10.md)
+
+Install Apple's command-line tools with `xcode-select --install` and Rosetta
+with `softwareupdate --install-rosetta` if either is missing.
 
 ```sh
 git clone https://github.com/aykhanium/MacBox.git
 cd MacBox
+brew install rustup llvm lld mingw-w64 bison flex pkgconf
+export PATH="$(brew --prefix rustup)/bin:$PATH"
 rustup toolchain install 1.98.1 --profile minimal
 rustup target add --toolchain 1.98.1 x86_64-pc-windows-gnullvm
 ./macbox setup \
-  --wine "/path/to/wine-cx" \
-  --toolchain "/path/to/llvm-mingw" \
-  --dxc "/path/to/dxc" \
+  --gptk "$HOME/Downloads/Game_Porting_Toolkit_4.0_beta_3.dmg" \
   --game "/path/to/your/game"
 ./macbox doctor
 ./macbox build
@@ -77,9 +83,11 @@ Setup keeps its engine checkout, dependencies and state under
 the repository. Configuration is stored there in `config.json`; copied dependencies
 live in `runtime`. Moving or updating the launcher does not replace your saves.
 
-Setup stages prepared dependencies; it does not install tools or build Wine.
-Supply the patched Wine build identified in [THIRD_PARTY.md](THIRD_PARTY.md);
-an arbitrary Wine or CrossOver installation is not an equivalent replacement.
+With `--gptk`, setup builds pinned CrossOver Wine from source, enables SDL
+controller input, fetches checksum-verified LLVM-MinGW and DXC, and copies
+D3DMetal from the disk image. Existing runtime directories are reused. See
+[runtime setup and troubleshooting](docs/runtime-setup.md) for prepared
+dependencies, version checks, controller problems and Rosetta crash diagnosis.
 
 ## Play
 
@@ -94,6 +102,8 @@ The selected starting profile is **Series X, 1920×1080 output, render scale 0.5
 Automatic Enter presses are disabled. These are launch settings; the engine
 source remains unchanged. This is not a claim of identical performance across
 machines, dependency versions or saved games.
+
+Use `./macbox run --console series-s` to select the Series S profile.
 
 Environment overrides such as `VICTORY_OUTPUT`, `VICTORY_RENDER_SCALE`,
 `VICTORY_LOG` and `VICTORY_KEYS` are honored, including empty values. Use

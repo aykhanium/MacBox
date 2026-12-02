@@ -18,6 +18,7 @@ import sys
 import tempfile
 
 from engine import engine_path, ensure_engine, read_lock, verify_engine
+from prepare_runtime import prepare_runtime
 from runtime import environment, import_runtime, stage_dlls, validate_runtime
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -124,6 +125,11 @@ def build_command(lock, env):
     return args
 
 
+def play_command(engine, game, console, extra):
+    return [str(engine / "tools/macos/play-main-mac.sh"), windows_path(game),
+            "--console", console, *strip_separator(extra)]
+
+
 def run_logged(argv, engine, env, state, label, lock):
     logs = state / "logs"
     logs.mkdir(parents=True, exist_ok=True)
@@ -182,13 +188,16 @@ def parser():
     cli.add_argument("--home", type=Path, default=Path(os.environ.get("MACBOX_HOME", DEFAULT_HOME)))
     cli.add_argument("--version", action="version", version="MacBox 0.1")
     sub = cli.add_subparsers(dest="command", required=True)
-    setup = sub.add_parser("setup", help="Fetch pinned source and import a compatible local runtime")
+    setup = sub.add_parser("setup", help="Fetch pinned source and prepare a compatible local runtime")
     for name in ("wine", "toolchain", "dxc", "game", "state-from"):
         setup.add_argument("--" + name, type=Path)
+    setup.add_argument("--gptk", type=Path, help="Build the runtime using Apple's Game Porting Toolkit DMG")
     sub.add_parser("doctor", help="Check installation without building or launching")
     sub.add_parser("build", help="Build the pinned Windows release with D3DMetal's helper")
     run = sub.add_parser("run", help="Launch with the measured MacBox profile")
     run.add_argument("--dry-run", action="store_true")
+    run.add_argument("--console", choices=("series-x", "series-s"), default="series-x",
+                     help="Console profile (default: series-x)")
     run.add_argument("game", nargs="?", type=Path)
     run.add_argument("args", nargs=argparse.REMAINDER)
     engine = sub.add_parser("engine", help="Pass arguments after -- to upstream victory.sh")
@@ -230,8 +239,7 @@ def main(argv=None):
         if not value:
             raise RuntimeError("Configure a game with setup --game first.")
         env = configured_environment(state, engine, lock, config, value)
-        command = [str(engine / "tools/macos/play-main-mac.sh"), windows_path(game_path(value)),
-                   "--console", "series-x", *strip_separator(args.args)]
+        command = play_command(engine, game_path(value), args.console, args.args)
         print(json.dumps({"command": command, "environment": {k:v for k,v in env.items()
               if k.startswith("VICTORY_") or k in ("WINE", "WINEPREFIX")}}, indent=2))
         return 0
@@ -240,10 +248,14 @@ def main(argv=None):
             if args.game:
                 config["game"] = str(game_path(args.game))
             supplied = (args.wine, args.toolchain, args.dxc)
+            if args.gptk and any(supplied):
+                raise RuntimeError("Use --gptk or the three prepared runtime paths")
             if any(supplied) and not all(supplied):
                 raise RuntimeError("Supply --wine, --toolchain and --dxc together.")
             engine = ensure_engine(state, lock)
-            if all(supplied):
+            if args.gptk:
+                prepare_runtime(state, engine, lock, args.gptk)
+            elif all(supplied):
                 import_runtime(state, *[p.expanduser().resolve() for p in supplied], lock)
             require_ready(state, engine, lock)
             if args.state_from:
@@ -284,8 +296,7 @@ def main(argv=None):
             value = args.game or config.get("game")
             if not value:
                 raise RuntimeError("Configure a game with setup --game first.")
-            command = [str(engine / "tools/macos/play-main-mac.sh"), windows_path(game_path(value)),
-                       "--console", "series-x", *strip_separator(args.args)]
+            command = play_command(engine, game_path(value), args.console, args.args)
         return run_logged(command, engine, env, state, args.command, lock)
 
 

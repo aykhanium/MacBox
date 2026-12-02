@@ -171,6 +171,16 @@ class MacBoxTests(unittest.TestCase):
         run.assert_not_called()
         self.assertFalse((self.state / "logs").exists())
 
+    def test_dry_run_can_select_series_s_and_forward_engine_flags(self):
+        with patch("macbox.require_ready"), patch("macbox.platform.system", return_value="Darwin"), \
+             patch("macbox.platform.machine", return_value="arm64"), \
+             patch("macbox.environment", return_value={}), contextlib.redirect_stdout(io.StringIO()) as output:
+            result = macbox.main(["--home", str(self.state), "run", "--dry-run", "--console", "series-s",
+                                  str(self.game), "--", "--help"])
+        self.assertEqual(result, 0)
+        command = json.loads(output.getvalue())["command"]
+        self.assertEqual(command[-4:], [macbox.windows_path(self.game), "--console", "series-s", "--help"])
+
     def test_wine_tests_use_separate_state_and_the_supplied_pc_compiler(self):
         with patch("macbox.require_ready"), patch("macbox.prepare_helper"), patch("macbox.stage_dlls"), \
              patch("macbox.platform.system", return_value="Darwin"), \

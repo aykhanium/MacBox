@@ -7,11 +7,12 @@ does not license separately owned external components.
 |---|---|---|
 | Halfwave | [halfwave50/VIctory-macOS-halfwave50](https://github.com/halfwave50/VIctory-macOS-halfwave50), commit `0351832aa7261733676bac721b9c564214d4b01b` | External source checkout. Workspace metadata declares GPL-3.0-or-later. Runtime source and scripts are unchanged; retain their notices and credits. |
 | VIctory and VIctory for macOS | [Marvisak/VIctory](https://github.com/Marvisak/VIctory), [pragyaangaur/VIctory-macOS](https://github.com/pragyaangaur/VIctory-macOS) | Halfwave's upstream projects. Its README also credits the contributing forks; MacBox does not replace those credits. |
-| CrossOver Wine 26.3 and Halfwave patches | [CodeWeavers source](https://www.codeweavers.com/crossover/source), Halfwave's `tools/macos/patches` at the pinned revision | User-supplied prepared runtime, copied locally during setup. No binaries or source bundle redistributed by MacBox. Retain the upstream component terms. |
+| CrossOver Wine 26.3 and Halfwave patches | [CodeWeavers source](https://www.codeweavers.com/crossover/source), Halfwave's `tools/macos/patches` at the pinned revision | Built from upstream source by `setup --gptk` or supplied as a prepared runtime. Retain the upstream component terms. |
+| SDL 2.32.10 | [libsdl-org/SDL](https://github.com/libsdl-org/SDL/releases/tag/release-2.32.10) | Vendor framework and build headers downloaded and checked locally for Wine controller input. SDL uses the zlib license. |
 | D3DMetal 4.0 beta 3 | Apple's Game Porting Toolkit | User-supplied proprietary component with separate terms. Not included in this repository or its releases. |
 | Rosetta 2 | Apple | Installed separately on the user's Mac; not included. |
-| LLVM-MinGW 20261117 | [mstorsjo/llvm-mingw](https://github.com/mstorsjo/llvm-mingw/releases/tag/20261117) | User-supplied toolchain; its component licenses remain applicable. Not bundled. |
-| DXC | [microsoft/DirectXShaderCompiler](https://github.com/microsoft/DirectXShaderCompiler) | User-supplied compiler directory. Its notices and component terms remain applicable; not bundled. |
+| LLVM-MinGW 20261117 | [mstorsjo/llvm-mingw](https://github.com/mstorsjo/llvm-mingw/releases/tag/20261117) | Vendor archive downloaded and checked locally or supplied as a prepared toolchain. Its component licenses remain applicable. |
+| DXC 1.9.2609 | [microsoft/DirectXShaderCompiler](https://github.com/microsoft/DirectXShaderCompiler/releases/tag/v1.9.2609) | Vendor archive downloaded and checked locally or supplied as a prepared compiler directory. Retain its notices and component terms. |
 | Rust 1.98.1, Python and Git | Their respective upstream projects | Build and launcher prerequisites, not bundled. |
 
 ## BCPack table exception
